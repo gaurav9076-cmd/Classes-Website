@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - CP Acharya Classes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#2563eb',
+                        'secondary': '#1e40af',
+                        'accent': '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar-closed {
+            transform: translateX(-100%);
+        }
+        @media (min-width: 768px) {
+            .sidebar-closed {
+                transform: translateX(0);
+            }
+        }
+        .content-card {
+            transition: all 0.3s ease;
+        }
+        .content-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #2563eb;
+            background-color: #f8fafc;
+        }
+        .upload-area.drag-over {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- Mobile menu overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden md:hidden"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-30 sidebar md:translate-x-0">
+        <div class="flex items-center justify-between p-6 border-b">
+            <div class="flex items-center">
+                <div class="bg-gradient-to-br from-primary via-secondary to-accent text-white p-2 rounded-lg mr-3">
+                    <i class="fas fa-chalkboard-teacher text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-gray-900">CP Acharya</h2>
+                    <p class="text-sm text-gray-500">Teacher Portal</p>
+                </div>
+            </div>
+            <button id="close-sidebar" class="md:hidden text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <nav class="mt-6">
+            <div class="px-6 mb-6">
+                <div class="bg-green-50 rounded-lg p-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 bg-green-600 text-white rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900" id="teacher-name">Prof. Smith</p>
+                            <p class="text-sm text-gray-600" id="teacher-email">teacher@demo.com</p>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-600 mb-2">Monthly Stats</div>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-white rounded-lg p-2">
+                            <p class="text-lg font-bold text-green-600">24</p>
+                            <p class="text-xs text-gray-600">Materials</p>
+                        </div>
+                        <div class="bg-white rounded-lg p-2">
+                            <p class="text-lg font-bold text-blue-600">156</p>
+                            <p class="text-xs text-gray-600">Students</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="space-y-2 px-4">
+                <li>
+                    <a href="#dashboard" class="nav-link active flex items-center px-4 py-3 text-primary bg-primary bg-opacity-10 rounded-lg">
+                        <i class="fas fa-home mr-3"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#upload" class="nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-upload mr-3"></i>
+                        Upload Content
+                    </a>
+                </li>
+                <li>
+                    <a href="#videos" class="nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-video mr-3"></i>
+                        Video Lectures
+                    </a>
+                </li>
+                <li>
+                    <a href="#materials" class="nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-folder mr-3"></i>
+                        My Materials
+                    </a>
+                </li>
+                <li>
+                    <a href="#students" class="nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-users mr-3"></i>
+                        Students
+                    </a>
+                </li>
+                <li>
+                    <a href="#assignments" class="nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-tasks mr-3"></i>
+                        Assignments
+                    </a>
+                </li>
+                <li>
+                    <a href="#analytics" class="nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-chart-line mr-3"></i>
+                        Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="#profile" class="nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-user mr-3"></i>
+                        Profile
+                    </a>
+                </li>
+            </ul>
+
+            <div class="mt-8 px-4">
+                <button id="logout-btn" class="w-full flex items-center px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg">
+                    <i class="fas fa-sign-out-alt mr-3"></i>
+                    Logout
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="md:ml-64">
+        <!-- Top Header -->
+        <header class="bg-white shadow-sm border-b px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <button id="menu-toggle" class="md:hidden text-gray-500 hover:text-gray-700 mr-4">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900" id="page-title">Teacher Dashboard</h1>
+                        <p class="text-gray-600" id="page-subtitle">Manage your classes and content</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-secondary transition-colors">
+                        <i class="fas fa-plus mr-2"></i>
+                        Quick Upload
+                    </button>
+                    <div class="relative">
+                        <button class="text-gray-500 hover:text-gray-700 relative">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs flex items-center justify-center">2</span>
+                        </button>
+                    </div>
+                    <div class="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-chalkboard-teacher text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="p-6">
+            <!-- Dashboard Content -->
+            <div id="dashboard-content" class="content-section">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Materials</p>
+                                <p class="text-2xl font-bold text-gray-900">24</p>
+                            </div>
+                            <div class="bg-blue-100 text-primary p-3 rounded-lg">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm text-green-600">
+                            <i class="fas fa-arrow-up mr-1"></i>
+                            12% from last month
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Active Students</p>
+                                <p class="text-2xl font-bold text-gray-900">156</p>
+                            </div>
+                            <div class="bg-green-100 text-green-600 p-3 rounded-lg">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm text-green-600">
+                            <i class="fas fa-arrow-up mr-1"></i>
+                            8% from last month
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Assignments</p>
+                                <p class="text-2xl font-bold text-gray-900">15</p>
+                            </div>
+                            <div class="bg-orange-100 text-orange-600 p-3 rounded-lg">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm text-orange-600">
+                            <i class="fas fa-clock mr-1"></i>
+                            5 pending review
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Engagement Rate</p>
+                                <p class="text-2xl font-bold text-gray-900">92%</p>
+                            </div>
+                            <div class="bg-purple-100 text-purple-600 p-3 rounded-lg">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm text-green-600">
+                            <i class="fas fa-arrow-up mr-1"></i>
+                            5% from last month
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Quick Actions -->
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Recent Uploads -->
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100">
+                        <div class="p-6 border-b border-gray-100">
+                            <h3 class="text-lg font-semibold text-gray-900">Recent Uploads</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-4" id="recent-uploads">
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="bg-red-100 text-red-600 p-2 rounded-lg mr-3">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Advanced Algebra Notes</p>
+                                            <p class="text-sm text-gray-600">Mathematics • Uploaded 2 hours ago</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-3">
+                                            <i class="fas fa-play"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Physics Lecture - Motion</p>
+                                            <p class="text-sm text-gray-600">Physics • Uploaded yesterday</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="bg-green-100 text-green-600 p-2 rounded-lg mr-3">
+                                            <i class="fas fa-file-word"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Grammar Assignment</p>
+                                            <p class="text-sm text-gray-600">English • Uploaded 2 days ago</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                        <div class="p-6 border-b border-gray-100">
+                            <h3 class="text-lg font-semibold text-gray-900">Quick Actions</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-3">
+                                <button class="w-full flex items-center p-4 bg-blue-50 hover:bg-blue-100 rounded-lg text-left transition-colors" onclick="showContent('upload')">
+                                    <div class="bg-blue-600 text-white p-2 rounded-lg mr-3">
+                                        <i class="fas fa-upload"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Upload Material</p>
+                                        <p class="text-sm text-gray-600">Add new content</p>
+                                    </div>
+                                </button>
+                                <button class="w-full flex items-center p-4 bg-green-50 hover:bg-green-100 rounded-lg text-left transition-colors">
+                                    <div class="bg-green-600 text-white p-2 rounded-lg mr-3">
+                                        <i class="fas fa-plus"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Create Assignment</p>
+                                        <p class="text-sm text-gray-600">New task for students</p>
+                                    </div>
+                                </button>
+                                <button class="w-full flex items-center p-4 bg-purple-50 hover:bg-purple-100 rounded-lg text-left transition-colors">
+                                    <div class="bg-purple-600 text-white p-2 rounded-lg mr-3">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">View Analytics</p>
+                                        <p class="text-sm text-gray-600">Student progress</p>
+                                    </div>
+                                </button>
+                                <button class="w-full flex items-center p-4 bg-orange-50 hover:bg-orange-100 rounded-lg text-left transition-colors">
+                                    <div class="bg-orange-600 text-white p-2 rounded-lg mr-3">
+                                        <i class="fas fa-announcement"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Send Announcement</p>
+                                        <p class="text-sm text-gray-600">Notify students</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Content -->
+            <div id="upload-content" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="p-6 border-b border-gray-100">
+                        <h3 class="text-lg font-semibold text-gray-900">Upload New Content</h3>
+                        <p class="text-gray-600 mt-1">Share materials with your students</p>
+                    </div>
+                    <div class="p-6">
+                        <form id="upload-form" class="space-y-6">
+                            <!-- Upload Area -->
+                            <div class="upload-area rounded-lg p-8 text-center">
+                                <div class="mb-4">
+                                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400"></i>
+                                </div>
+                                <h4 class="text-lg font-medium text-gray-900 mb-2">Drop files here or click to browse</h4>
+                                <p class="text-gray-600 mb-4">Support for PDF, DOC, PPT, MP4, and images</p>
+                                <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.mp4,.jpg,.jpeg,.png" class="hidden">
+                                <button type="button" id="browse-files" class="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-secondary transition-colors">
+                                    Choose Files
+                                </button>
+                            </div>
+
+                            <!-- File Preview -->
+                            <div id="file-preview" class="hidden">
+                                <h4 class="font-medium text-gray-900 mb-3">Selected Files</h4>
+                                <div id="file-list" class="space-y-2"></div>
+                            </div>
+
+                            <!-- Content Details -->
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="content-title" class="block text-sm font-medium text-gray-700 mb-2">Title *</label>
+                                    <input type="text" id="content-title" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Enter content title">
+                                </div>
+                                <div>
+                                    <label for="content-subject" class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                                    <select id="content-subject" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="">Select Subject</option>
+                                        <option value="mathematics">Mathematics</option>
+                                        <option value="physics">Physics</option>
+                                        <option value="chemistry">Chemistry</option>
+                                        <option value="english">English</option>
+                                        <option value="biology">Biology</option>
+                                        <option value="history">History</option>
+                                        <option value="geography">Geography</option>
+                                        <option value="computer-science">Computer Science</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="content-description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                <textarea id="content-description" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Describe the content..."></textarea>
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-6">
+                                <div>
+                                    <label for="content-category" class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                    <select id="content-category" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="lecture">Lecture Notes</option>
+                                        <option value="assignment">Assignment</option>
+                                        <option value="exam">Exam Material</option>
+                                        <option value="reference">Reference Material</option>
+                                        <option value="video">Video Lecture</option>
+                                        <option value="presentation">Presentation</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="content-level" class="block text-sm font-medium text-gray-700 mb-2">Level</label>
+                                    <select id="content-level" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="beginner">Beginner</option>
+                                        <option value="intermediate">Intermediate</option>
+                                        <option value="advanced">Advanced</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="content-tags" class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                                    <input type="text" id="content-tags" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="algebra, geometry">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center">
+                                <input type="checkbox" id="make-public" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                                <label for="make-public" class="ml-2 text-sm text-gray-600">Make this content publicly visible</label>
+                            </div>
+
+                            <div class="flex justify-end space-x-4">
+                                <button type="button" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                    Save as Draft
+                                </button>
+                                <button type="submit" id="upload-btn" class="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-secondary transition-colors">
+                                    <span id="upload-text">Upload Content</span>
+                                    <i id="upload-spinner" class="fas fa-spinner fa-spin ml-2 hidden"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Materials Management -->
+            <div id="materials-content" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-gray-900">My Materials</h3>
+                            <div class="flex space-x-2">
+                                <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                    <option value="all">All Subjects</option>
+                                    <option value="math">Mathematics</option>
+                                    <option value="physics">Physics</option>
+                                    <option value="english">English</option>
+                                </select>
+                                <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-secondary">
+                                    <i class="fas fa-plus mr-1"></i>
+                                    Add New
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="teacher-materials-list">
+                            <!-- Teacher's materials will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Lectures Section -->
+            <div id="videos-content" class="content-section hidden">
+                <div class="space-y-6">
+                    <!-- Video Upload Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                        <div class="p-6 border-b border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Upload Video Lecture</h3>
+                                    <p class="text-gray-600 mt-1">Share educational videos with your students</p>
+                                </div>
+                                <button id="toggle-video-upload" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Upload Video
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Video Upload Form (Initially Hidden) -->
+                        <div id="video-upload-form-container" class="hidden p-6 border-t border-gray-100">
+                            <form id="video-upload-form" class="space-y-6">
+                                <!-- Video Upload Area -->
+                                <div class="upload-area rounded-lg p-8 text-center border-2 border-dashed border-primary border-opacity-50 bg-blue-50">
+                                    <div class="mb-4">
+                                        <i class="fas fa-video text-4xl text-primary"></i>
+                                    </div>
+                                    <h4 class="text-lg font-medium text-gray-900 mb-2">Drop video files here or click to browse</h4>
+                                    <p class="text-gray-600 mb-2">Supported formats: MP4, AVI, MOV, MKV</p>
+                                    <p class="text-sm text-gray-500 mb-4">Maximum file size: 1GB per video</p>
+                                    <input type="file" id="video-input" accept=".mp4,.avi,.mov,.mkv,.webm" class="hidden">
+                                    <button type="button" id="browse-video" class="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-secondary transition-colors">
+                                        <i class="fas fa-film mr-2"></i>
+                                        Choose Video File
+                                    </button>
+                                </div>
+
+                                <!-- Video Preview -->
+                                <div id="video-preview" class="hidden">
+                                    <h4 class="font-medium text-gray-900 mb-3">Selected Video</h4>
+                                    <div id="video-preview-container" class="bg-gray-100 rounded-lg p-4">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <div class="bg-blue-100 text-blue-600 p-3 rounded-lg mr-3">
+                                                    <i class="fas fa-video text-xl"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium text-gray-900" id="selected-video-name">video.mp4</p>
+                                                    <p class="text-sm text-gray-600" id="selected-video-size">0 MB</p>
+                                                </div>
+                                            </div>
+                                            <button type="button" id="remove-video" class="text-red-600 hover:text-red-800">
+                                                <i class="fas fa-times text-xl"></i>
+                                            </button>
+                                        </div>
+                                        <!-- Upload Progress Bar -->
+                                        <div id="video-upload-progress" class="hidden mt-4">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <span class="text-sm text-gray-600">Uploading...</span>
+                                                <span class="text-sm text-gray-600" id="upload-percentage">0%</span>
+                                            </div>
+                                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                                <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Video Details -->
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="video-title" class="block text-sm font-medium text-gray-700 mb-2">Video Title *</label>
+                                        <input type="text" id="video-title" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Enter video title">
+                                    </div>
+                                    <div>
+                                        <label for="video-subject" class="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                                        <select id="video-subject" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            <option value="">Select Subject</option>
+                                            <option value="mathematics">Mathematics</option>
+                                            <option value="physics">Physics</option>
+                                            <option value="chemistry">Chemistry</option>
+                                            <option value="english">English</option>
+                                            <option value="biology">Biology</option>
+                                            <option value="history">History</option>
+                                            <option value="geography">Geography</option>
+                                            <option value="computer-science">Computer Science</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="video-description" class="block text-sm font-medium text-gray-700 mb-2">Video Description</label>
+                                    <textarea id="video-description" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Describe what students will learn from this video..."></textarea>
+                                </div>
+
+                                <div class="grid md:grid-cols-3 gap-6">
+                                    <div>
+                                        <label for="video-duration" class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes)</label>
+                                        <input type="number" id="video-duration" min="1" max="300" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="45">
+                                    </div>
+                                    <div>
+                                        <label for="video-level" class="block text-sm font-medium text-gray-700 mb-2">Difficulty Level</label>
+                                        <select id="video-level" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            <option value="beginner">Beginner</option>
+                                            <option value="intermediate">Intermediate</option>
+                                            <option value="advanced">Advanced</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="video-chapter" class="block text-sm font-medium text-gray-700 mb-2">Chapter/Unit</label>
+                                        <input type="text" id="video-chapter" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Chapter 5">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="video-tags" class="block text-sm font-medium text-gray-700 mb-2">Tags (comma separated)</label>
+                                    <input type="text" id="video-tags" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="algebra, equations, problem solving">
+                                </div>
+
+                                <!-- Video Thumbnail Upload -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Video Thumbnail (Optional)</label>
+                                    <div class="flex items-center space-x-4">
+                                        <div id="thumbnail-preview" class="w-32 h-20 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center hidden">
+                                            <img id="thumbnail-image" class="w-full h-full object-cover rounded-lg" alt="Thumbnail preview">
+                                        </div>
+                                        <div>
+                                            <input type="file" id="thumbnail-input" accept="image/*" class="hidden">
+                                            <button type="button" id="browse-thumbnail" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
+                                                <i class="fas fa-image mr-2"></i>
+                                                Choose Thumbnail
+                                            </button>
+                                            <p class="text-xs text-gray-500 mt-1">Recommended: 1280x720 pixels</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center space-x-6">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="video-public" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                                        <label for="video-public" class="ml-2 text-sm text-gray-600">Make video publicly visible</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="video-downloadable" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                                        <label for="video-downloadable" class="ml-2 text-sm text-gray-600">Allow students to download</label>
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end space-x-4">
+                                    <button type="button" id="cancel-video-upload" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                        Cancel
+                                    </button>
+                                    <button type="button" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                        Save as Draft
+                                    </button>
+                                    <button type="submit" id="video-upload-btn" class="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                        <span id="video-upload-text">
+                                            <i class="fas fa-upload mr-2"></i>
+                                            Upload Video
+                                        </span>
+                                        <i id="video-upload-spinner" class="fas fa-spinner fa-spin ml-2 hidden"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- My Videos List -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                        <div class="p-6 border-b border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-semibold text-gray-900">My Video Lectures</h3>
+                                <div class="flex space-x-2">
+                                    <select id="video-filter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <option value="all">All Videos</option>
+                                        <option value="mathematics">Mathematics</option>
+                                        <option value="physics">Physics</option>
+                                        <option value="chemistry">Chemistry</option>
+                                        <option value="english">English</option>
+                                    </select>
+                                    <select id="video-sort" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                        <option value="newest">Newest First</option>
+                                        <option value="oldest">Oldest First</option>
+                                        <option value="most-viewed">Most Viewed</option>
+                                        <option value="title">By Title</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div id="videos-list" class="space-y-4">
+                                <!-- Videos will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other content sections (hidden by default) -->
+            <div id="students-content" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Students Management</h3>
+                    <p class="text-gray-600">Student management features coming soon...</p>
+                </div>
+            </div>
+
+            <div id="assignments-content" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Assignment Management</h3>
+                    <p class="text-gray-600">Assignment creation and grading features coming soon...</p>
+                </div>
+            </div>
+
+            <div id="analytics-content" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Analytics & Reports</h3>
+                    <p class="text-gray-600">Student analytics and performance reports coming soon...</p>
+                </div>
+            </div>
+
+            <div id="profile-content" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Profile Settings</h3>
+                    <p class="text-gray-600">Profile management features coming soon...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check authentication
+        window.addEventListener('load', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!currentUser || currentUser.role !== 'teacher') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Update user info
+            document.getElementById('teacher-name').textContent = currentUser.email.split('@')[0];
+            document.getElementById('teacher-email').textContent = currentUser.email;
+        });
+
+        // Mobile menu functionality
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            sidebar.classList.remove('sidebar-closed');
+            overlay.classList.remove('hidden');
+        });
+
+        document.getElementById('close-sidebar').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            sidebar.classList.add('sidebar-closed');
+            overlay.classList.add('hidden');
+        });
+
+        document.getElementById('mobile-overlay').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.add('sidebar-closed');
+            this.classList.add('hidden');
+        });
+
+        // Navigation functionality
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active nav
+                document.querySelectorAll('.nav-link').forEach(l => {
+                    l.classList.remove('active', 'text-primary', 'bg-primary', 'bg-opacity-10');
+                    l.classList.add('text-gray-700');
+                });
+                this.classList.add('active', 'text-primary', 'bg-primary', 'bg-opacity-10');
+                this.classList.remove('text-gray-700');
+                
+                // Show appropriate content
+                const target = this.getAttribute('href').substring(1);
+                showContent(target);
+                
+                // Update page title
+                const titles = {
+                    dashboard: { title: 'Teacher Dashboard', subtitle: 'Manage your classes and content' },
+                    upload: { title: 'Upload Content', subtitle: 'Share materials with your students' },
+                    materials: { title: 'My Materials', subtitle: 'Manage your uploaded content' },
+                    students: { title: 'Students', subtitle: 'View and manage your students' },
+                    assignments: { title: 'Assignments', subtitle: 'Create and grade assignments' },
+                    analytics: { title: 'Analytics', subtitle: 'Track student progress and engagement' },
+                    profile: { title: 'Profile', subtitle: 'Manage your account settings' }
+                };
+                
+                if (titles[target]) {
+                    document.getElementById('page-title').textContent = titles[target].title;
+                    document.getElementById('page-subtitle').textContent = titles[target].subtitle;
+                }
+            });
+        });
+
+        function showContent(section) {
+            // Hide all content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(section + '-content');
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // Load content based on section
+            if (section === 'materials') {
+                loadTeacherMaterials();
+            }
+        }
+
+        // File upload functionality
+        document.getElementById('browse-files').addEventListener('click', function() {
+            document.getElementById('file-input').click();
+        });
+
+        document.getElementById('file-input').addEventListener('change', handleFileSelect);
+
+        // Drag and drop functionality
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        function handleFileSelect(e) {
+            handleFiles(e.target.files);
+        }
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+
+            const filePreview = document.getElementById('file-preview');
+            const fileList = document.getElementById('file-list');
+            
+            filePreview.classList.remove('hidden');
+            fileList.innerHTML = '';
+
+            Array.from(files).forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg';
+                fileItem.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-3">
+                            <i class="fas fa-file"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">${file.name}</p>
+                            <p class="text-sm text-gray-600">${(file.size / (1024 * 1024)).toFixed(2)} MB</p>
+                        </div>
+                    </div>
+                    <button type="button" class="text-red-600 hover:text-red-800" onclick="removeFile(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function removeFile(index) {
+            // Implementation for removing files from the list
+            console.log('Remove file at index:', index);
+        }
+
+        // Form submission
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('content-title').value,
+                subject: document.getElementById('content-subject').value,
+                description: document.getElementById('content-description').value,
+                category: document.getElementById('content-category').value,
+                level: document.getElementById('content-level').value,
+                tags: document.getElementById('content-tags').value,
+                isPublic: document.getElementById('make-public').checked,
+                files: document.getElementById('file-input').files
+            };
+
+            // Show loading state
+            const uploadBtn = document.getElementById('upload-btn');
+            const uploadText = document.getElementById('upload-text');
+            const uploadSpinner = document.getElementById('upload-spinner');
+            
+            uploadBtn.disabled = true;
+            uploadText.textContent = 'Uploading...';
+            uploadSpinner.classList.remove('hidden');
+
+            // Simulate upload process
+            setTimeout(() => {
+                uploadBtn.disabled = false;
+                uploadText.textContent = 'Upload Content';
+                uploadSpinner.classList.add('hidden');
+                
+                alert('Content uploaded successfully!');
+                document.getElementById('upload-form').reset();
+                document.getElementById('file-preview').classList.add('hidden');
+            }, 2000);
+        });
+
+        // Load teacher materials
+        function loadTeacherMaterials() {
+            const materialsContainer = document.getElementById('teacher-materials-list');
+            const sampleMaterials = [
+                {
+                    title: 'Advanced Algebra Notes',
+                    subject: 'Mathematics',
+                    type: 'PDF',
+                    size: '3.2 MB',
+                    downloads: 45,
+                    uploadDate: '2024-01-15',
+                    icon: 'fas fa-file-pdf',
+                    color: 'red'
+                },
+                {
+                    title: 'Physics Motion Video',
+                    subject: 'Physics',
+                    type: 'Video',
+                    size: '156 MB',
+                    downloads: 32,
+                    uploadDate: '2024-01-14',
+                    icon: 'fas fa-play',
+                    color: 'blue'
+                },
+                {
+                    title: 'Grammar Assignment',
+                    subject: 'English',
+                    type: 'DOC',
+                    size: '2.1 MB',
+                    downloads: 28,
+                    uploadDate: '2024-01-13',
+                    icon: 'fas fa-file-word',
+                    color: 'green'
+                },
+                {
+                    title: 'Chemistry Lab Guide',
+                    subject: 'Chemistry',
+                    type: 'PDF',
+                    size: '4.8 MB',
+                    downloads: 67,
+                    uploadDate: '2024-01-12',
+                    icon: 'fas fa-flask',
+                    color: 'purple'
+                }
+            ];
+
+            materialsContainer.innerHTML = sampleMaterials.map(material => `
+                <div class="content-card bg-white rounded-xl border border-gray-200 p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="bg-${material.color}-100 text-${material.color}-600 p-3 rounded-lg">
+                            <i class="${material.icon}"></i>
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-600" onclick="showMaterialOptions(this)">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">${material.title}</h4>
+                    <p class="text-sm text-gray-600 mb-4">${material.subject} • ${material.type} • ${material.size}</p>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-500">${material.downloads} downloads</span>
+                        <span class="text-gray-500">${new Date(material.uploadDate).toLocaleDateString()}</span>
+                    </div>
+                    <div class="mt-4 flex space-x-2">
+                        <button class="flex-1 text-primary hover:text-secondary font-medium text-sm">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button class="flex-1 text-red-600 hover:text-red-800 font-medium text-sm">
+                            <i class="fas fa-trash mr-1"></i>Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showMaterialOptions(button) {
+            // Implementation for material options menu
+            console.log('Show options for material');
+        }
+
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Video Upload Functionality
+        let selectedVideoFile = null;
+        let selectedThumbnail = null;
+        let uploadedVideos = JSON.parse(localStorage.getItem('teacherVideos') || '[]');
+
+        // Toggle video upload form
+        document.getElementById('toggle-video-upload').addEventListener('click', function() {
+            const formContainer = document.getElementById('video-upload-form-container');
+            const button = this;
+            
+            if (formContainer.classList.contains('hidden')) {
+                formContainer.classList.remove('hidden');
+                button.innerHTML = '<i class="fas fa-minus mr-2"></i>Hide Form';
+            } else {
+                formContainer.classList.add('hidden');
+                button.innerHTML = '<i class="fas fa-plus mr-2"></i>Upload Video';
+                resetVideoForm();
+            }
+        });
+
+        // Video file selection
+        document.getElementById('browse-video').addEventListener('click', function() {
+            document.getElementById('video-input').click();
+        });
+
+        document.getElementById('video-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedVideoFile = file;
+                showVideoPreview(file);
+            }
+        });
+
+        function showVideoPreview(file) {
+            const preview = document.getElementById('video-preview');
+            const videoName = document.getElementById('selected-video-name');
+            const videoSize = document.getElementById('selected-video-size');
+            
+            videoName.textContent = file.name;
+            videoSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            preview.classList.remove('hidden');
+        }
+
+        // Remove selected video
+        document.getElementById('remove-video').addEventListener('click', function() {
+            selectedVideoFile = null;
+            document.getElementById('video-input').value = '';
+            document.getElementById('video-preview').classList.add('hidden');
+        });
+
+        // Thumbnail selection
+        document.getElementById('browse-thumbnail').addEventListener('click', function() {
+            document.getElementById('thumbnail-input').click();
+        });
+
+        document.getElementById('thumbnail-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedThumbnail = file;
+                showThumbnailPreview(file);
+            }
+        });
+
+        function showThumbnailPreview(file) {
+            const preview = document.getElementById('thumbnail-preview');
+            const image = document.getElementById('thumbnail-image');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                image.src = e.target.result;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Cancel video upload
+        document.getElementById('cancel-video-upload').addEventListener('click', function() {
+            document.getElementById('video-upload-form-container').classList.add('hidden');
+            document.getElementById('toggle-video-upload').innerHTML = '<i class="fas fa-plus mr-2"></i>Upload Video';
+            resetVideoForm();
+        });
+
+        // Video form submission
+        document.getElementById('video-upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedVideoFile) {
+                alert('Please select a video file first.');
+                return;
+            }
+
+            const formData = {
+                title: document.getElementById('video-title').value,
+                subject: document.getElementById('video-subject').value,
+                description: document.getElementById('video-description').value,
+                duration: document.getElementById('video-duration').value,
+                level: document.getElementById('video-level').value,
+                chapter: document.getElementById('video-chapter').value,
+                tags: document.getElementById('video-tags').value,
+                isPublic: document.getElementById('video-public').checked,
+                downloadable: document.getElementById('video-downloadable').checked,
+                videoFile: selectedVideoFile.name,
+                videoSize: (selectedVideoFile.size / (1024 * 1024)).toFixed(2) + ' MB',
+                thumbnail: selectedThumbnail ? selectedThumbnail.name : null,
+                uploadDate: new Date().toISOString()
+            };
+
+            // Show upload progress
+            const uploadBtn = document.getElementById('video-upload-btn');
+            const uploadText = document.getElementById('video-upload-text');
+            const uploadSpinner = document.getElementById('video-upload-spinner');
+            const progressContainer = document.getElementById('video-upload-progress');
+            const progressBar = document.getElementById('progress-bar');
+            const percentage = document.getElementById('upload-percentage');
+            
+            uploadBtn.disabled = true;
+            uploadText.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Uploading...';
+            progressContainer.classList.remove('hidden');
+
+            // Simulate upload progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                
+                progressBar.style.width = progress + '%';
+                percentage.textContent = Math.round(progress) + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    
+                    // Add to uploaded videos
+                    uploadedVideos.push({
+                        id: Date.now(),
+                        ...formData,
+                        views: 0
+                    });
+                    localStorage.setItem('teacherVideos', JSON.stringify(uploadedVideos));
+                    
+                    // Reset form
+                    setTimeout(() => {
+                        uploadBtn.disabled = false;
+                        uploadText.innerHTML = '<i class="fas fa-upload mr-2"></i>Upload Video';
+                        progressContainer.classList.add('hidden');
+                        
+                        alert('Video uploaded successfully!');
+                        resetVideoForm();
+                        document.getElementById('video-upload-form-container').classList.add('hidden');
+                        document.getElementById('toggle-video-upload').innerHTML = '<i class="fas fa-plus mr-2"></i>Upload Video';
+                        loadVideosList();
+                    }, 500);
+                }
+            }, 200);
+        });
+
+        function resetVideoForm() {
+            document.getElementById('video-upload-form').reset();
+            selectedVideoFile = null;
+            selectedThumbnail = null;
+            document.getElementById('video-preview').classList.add('hidden');
+            document.getElementById('thumbnail-preview').classList.add('hidden');
+            document.getElementById('video-upload-progress').classList.add('hidden');
+        }
+
+        // Load videos list
+        function loadVideosList() {
+            const videosContainer = document.getElementById('videos-list');
+            const filter = document.getElementById('video-filter').value;
+            const sort = document.getElementById('video-sort').value;
+            
+            let filteredVideos = uploadedVideos;
+            
+            // Apply filter
+            if (filter !== 'all') {
+                filteredVideos = uploadedVideos.filter(video => video.subject === filter);
+            }
+            
+            // Apply sort
+            filteredVideos.sort((a, b) => {
+                switch(sort) {
+                    case 'newest':
+                        return new Date(b.uploadDate) - new Date(a.uploadDate);
+                    case 'oldest':
+                        return new Date(a.uploadDate) - new Date(b.uploadDate);
+                    case 'most-viewed':
+                        return b.views - a.views;
+                    case 'title':
+                        return a.title.localeCompare(b.title);
+                    default:
+                        return 0;
+                }
+            });
+
+            if (filteredVideos.length === 0) {
+                videosContainer.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-video text-3xl text-gray-400"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No videos found</h3>
+                        <p class="text-gray-600 mb-4">Upload your first video lecture to get started.</p>
+                        <button onclick="document.getElementById('toggle-video-upload').click()" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            Upload Video
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            videosContainer.innerHTML = filteredVideos.map(video => `
+                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition-all">
+                    <div class="flex">
+                        <div class="w-48 h-32 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center relative">
+                            ${video.thumbnail ? 
+                                `<img src="#" alt="${video.title}" class="w-full h-full object-cover">` : 
+                                `<div class="text-center">
+                                    <i class="fas fa-play text-3xl text-white mb-2"></i>
+                                    <p class="text-xs text-white opacity-75">${video.duration ? video.duration + ' min' : 'Video'}</p>
+                                </div>`
+                            }
+                            <div class="absolute top-2 right-2 bg-black bg-opacity-75 text-white px-2 py-1 rounded text-xs">
+                                ${video.videoSize}
+                            </div>
+                        </div>
+                        <div class="flex-1 p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="text-lg font-semibold text-gray-900 line-clamp-2">${video.title}</h4>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 hover:text-blue-800" onclick="playVideo('${video.id}')">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                    <button class="text-gray-600 hover:text-gray-800" onclick="editVideo('${video.id}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-red-600 hover:text-red-800" onclick="deleteVideo('${video.id}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3 line-clamp-2">${video.description || 'No description provided.'}</p>
+                            <div class="flex items-center justify-between text-sm text-gray-500">
+                                <div class="flex items-center space-x-4">
+                                    <span class="bg-${getSubjectColor(video.subject)}-100 text-${getSubjectColor(video.subject)}-800 px-2 py-1 rounded-full text-xs">
+                                        ${video.subject}
+                                    </span>
+                                    <span><i class="fas fa-eye mr-1"></i>${video.views} views</span>
+                                    ${video.duration ? `<span><i class="fas fa-clock mr-1"></i>${video.duration} min</span>` : ''}
+                                </div>
+                                <span>${new Date(video.uploadDate).toLocaleDateString()}</span>
+                            </div>
+                            ${video.tags ? `
+                                <div class="mt-2">
+                                    ${video.tags.split(',').map(tag => `<span class="inline-block bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs mr-1 mb-1">${tag.trim()}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getSubjectColor(subject) {
+            const colors = {
+                'mathematics': 'blue',
+                'physics': 'green',
+                'chemistry': 'purple',
+                'english': 'indigo',
+                'biology': 'teal',
+                'history': 'orange',
+                'geography': 'red',
+                'computer-science': 'gray'
+            };
+            return colors[subject] || 'gray';
+        }
+
+        // Video actions
+        function playVideo(videoId) {
+            const video = uploadedVideos.find(v => v.id == videoId);
+            if (video) {
+                // Increment view count
+                video.views++;
+                localStorage.setItem('teacherVideos', JSON.stringify(uploadedVideos));
+                
+                alert(`Playing video: ${video.title}\n\nIn a real implementation, this would open the video player.`);
+                loadVideosList(); // Refresh to show updated view count
+            }
+        }
+
+        function editVideo(videoId) {
+            alert(`Edit video functionality would be implemented here for video ID: ${videoId}`);
+        }
+
+        function deleteVideo(videoId) {
+            if (confirm('Are you sure you want to delete this video? This action cannot be undone.')) {
+                uploadedVideos = uploadedVideos.filter(v => v.id != videoId);
+                localStorage.setItem('teacherVideos', JSON.stringify(uploadedVideos));
+                loadVideosList();
+                alert('Video deleted successfully.');
+            }
+        }
+
+        // Video filter and sort event listeners
+        document.getElementById('video-filter').addEventListener('change', loadVideosList);
+        document.getElementById('video-sort').addEventListener('change', loadVideosList);
+
+        // Update titles in navigation
+        const originalTitles = {
+            dashboard: { title: 'Teacher Dashboard', subtitle: 'Manage your classes and content' },
+            upload: { title: 'Upload Content', subtitle: 'Share materials with your students' },
+            videos: { title: 'Video Lectures', subtitle: 'Upload and manage your educational videos' },
+            materials: { title: 'My Materials', subtitle: 'Manage your uploaded content' },
+            students: { title: 'Students', subtitle: 'View and manage your students' },
+            assignments: { title: 'Assignments', subtitle: 'Create and grade assignments' },
+            analytics: { title: 'Analytics', subtitle: 'Track student progress and engagement' },
+            profile: { title: 'Profile', subtitle: 'Manage your account settings' }
+        };
+
+        // Update the existing navigation function to include video titles
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active nav
+                document.querySelectorAll('.nav-link').forEach(l => {
+                    l.classList.remove('active', 'text-primary', 'bg-primary', 'bg-opacity-10');
+                    l.classList.add('text-gray-700');
+                });
+                this.classList.add('active', 'text-primary', 'bg-primary', 'bg-opacity-10');
+                this.classList.remove('text-gray-700');
+                
+                // Show appropriate content
+                const target = this.getAttribute('href').substring(1);
+                showContent(target);
+                
+                // Update page title
+                if (originalTitles[target]) {
+                    document.getElementById('page-title').textContent = originalTitles[target].title;
+                    document.getElementById('page-subtitle').textContent = originalTitles[target].subtitle;
+                }
+
+                // Load specific content
+                if (target === 'videos') {
+                    loadVideosList();
+                }
+            });
+        });
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTeacherMaterials();
+            loadVideosList();
+        });
+    </script>
+</body>
+</html>
